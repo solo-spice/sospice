@@ -111,7 +111,7 @@ class FovBackground:
         )
         return fig, ax
 
-    def plot_EUI_FSI(self, delta_t=pd.Timedelta(hours=1)):
+    def plot_EUI_FSI(self, delta_t=pd.Timedelta(hours=1), rsun_factor_fov=1.5):
         """
         Plot Solar Orbiter/EUI/FSI map, intended as a background for plotting SPICE FOVs
 
@@ -119,6 +119,8 @@ class FovBackground:
         ----------
         delta_t: pandas.Timedelta
             Half-width of time interval in which to look to EUI data
+        rsun_factor_fov: float
+            factor of RSUN_ARC over which the map is cropped
 
         Return
         ------
@@ -146,6 +148,19 @@ class FovBackground:
         fsi_filename = fsi_file[0]
         fig = plt.figure(figsize=(10, 10))
         fsi_map = Map(fsi_filename)
+        fsi_map = fsi_map.rotate()
+        rsun_arc_foc = rsun_factor_fov*fsi_map.meta["rsun_arc"]
+        bottom_left = SkyCoord(
+            - rsun_arc_foc * u.arcsec,
+            - rsun_arc_foc * u.arcsec,
+            frame=fsi_map.coordinate_frame
+            )
+        top_right = SkyCoord(
+            rsun_arc_foc * u.arcsec,
+            rsun_arc_foc * u.arcsec,
+            frame=fsi_map.coordinate_frame
+            )                            
+        fsi_map = fsi_map.submap(bottom_left=bottom_left, top_right=top_right)
         ax = fig.add_subplot(projection=fsi_map)
         fsi_map.plot(axes=ax)
         return fig, ax
