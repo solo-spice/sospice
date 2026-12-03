@@ -119,7 +119,7 @@ class FovBackground:
         ----------
         delta_t: pandas.Timedelta
             Half-width of time interval in which to look to EUI data
-        rsun_factor_fov: float
+        fov_half_size: float
             Half-size of the background EUI map, in solar radii
 
         Return
